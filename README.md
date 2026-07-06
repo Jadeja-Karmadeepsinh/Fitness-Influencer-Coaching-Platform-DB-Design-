@@ -450,3 +450,11 @@ Payments are linked to subscriptions instead of plans.
 | Subscription → Payments      | One to Many |
 
 ---
+
+## Diagram Source
+
+The original Eraser source file is available here:
+
+- `db_diagram.eraser`
+
+---

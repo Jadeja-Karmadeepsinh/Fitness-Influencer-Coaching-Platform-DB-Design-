@@ -1,0 +1,228 @@
+// users, plans, subscriptions, consultations, sessions,
+// checkins, trainer_notes, progress_logs, payments,
+// workout_plans, diet_plans
+
+users [icon: user, color: blue] {
+  id serial pk
+
+  username varchar(50) unique notnull
+  email varchar(100) unique notnull
+  phone char(15)
+  password varchar(256)
+
+  role varchar(20) //trainer, client, admin
+
+  dob date
+  gender varchar(20)
+  avatar_url text
+  bio text
+
+  reset_password_token text
+  email_verification_token text
+
+  created_at timestamp
+  updated_at timestamp
+}
+
+plans [icon: map, color: yellow] {
+  id serial pk
+
+  trainer_id int fk
+
+  title varchar(100) notnull
+  description text
+
+  goal varchar(50) //fatloss, muscle budiding, bulking, cutting, maintainance
+
+  duration_weeks int
+  difficulty varchar(20)
+
+  price decimal(10,2)
+
+  is_active boolean
+
+  created_at timestamp
+  updated_at timestamp
+}
+
+subscriptions [icon: shopping-cart, color: green] {
+  id serial pk
+
+  plan_id int fk
+  client_id int fk
+
+  start_date date
+  end_date date
+
+  status varchar(20) //active, expired, cancelled
+
+  created_at timestamp
+  updated_at timestamp
+}
+
+consultations [icon: question, color: yellow] {
+  id serial pk
+
+  client_id int fk
+  trainer_id int fk
+
+  subscription_id int fk null
+
+  agenda text
+
+  scheduled_at timestamp
+
+  meeting_link text
+
+  status varchar(20)
+
+  created_at timestamp
+  updated_at timestamp
+}
+
+sessions [icon: timer, color: orange] {
+  id serial pk
+
+  client_id int fk
+  trainer_id int fk
+
+  subscription_id int fk
+
+  title varchar(100)
+
+  session_type varchar(30) // live, followup, consultation
+
+  scheduled_at timestamp
+
+  duration_minutes int
+
+  status varchar(20)
+
+  created_at timestamp
+  updated_at timestamp
+}
+
+workout_plans [icon: dumbbell, color: red] {
+  id serial pk
+
+  plan_id int fk
+
+  title varchar(100)
+
+  description text
+
+  created_at timestamp
+  updated_at timestamp
+}
+
+diet_plans [icon: wine, color: red] {
+  id serial pk
+
+  plan_id int fk
+
+  title varchar(100)
+
+  description text
+
+  calories_per_day int
+
+  created_at timestamp
+  updated_at timestamp
+}
+
+checkins [icon: check-line, color: yellow] {
+  id serial pk
+
+  subscription_id int fk
+
+  week_number int
+
+  submitted_at timestamp
+
+  client_notes text
+
+  progres_photo_url text
+
+  created_at timestamp
+  updated_at timestamp
+}
+
+progress_logs [icon: progress, color: orange] {
+  id serial pk
+
+  checkin_id int fk
+
+  weight decimal(5,2)
+
+  body_fat decimal(5,2)
+
+  chest decimal(5,2)
+  waist decimal(5,2)
+  hips decimal(5,2)
+  arms decimal(5,2)
+  thighs decimal(5,2)
+
+  sleep_hours decimal(3,1)
+
+  energy_level int
+
+  created_at timestamp
+  updated_at timestamp
+}
+
+trainer_notes [icon: comments, color: orange] {
+  id serial pk
+
+  trainer_id int fk
+
+  checkin_id int fk
+
+  comment text
+
+  created_at timestamp
+  updated_at timestamp
+}
+
+payments [icon: payment, color: orange] {
+  id serial pk
+
+  subscription_id int fk
+
+  amount decimal(10,2)
+
+  payment_method varchar(30)
+
+  payment_status varchar(20)
+
+  transaction_id varchar(256)
+
+  paid_at timestamp
+
+  created_at timestamp
+  updated_at timestamp
+}
+
+users.id < plans.trainer_id
+
+users.id < subscriptions.client_id
+plans.id > subscriptions.plan_id
+
+subscriptions.id < consultations.subscription_id
+users.id > consultations.client_id
+users.id > consultations.trainer_id
+
+subscriptions.id < sessions.subscription_id
+users.id > sessions.client_id
+users.id > sessions.trainer_id
+
+plans.id < workout_plans.plan_id
+plans.id < diet_plans.plan_id
+
+subscriptions.id < checkins.subscription_id
+
+checkins.id < progress_logs.checkin_id
+
+checkins.id < trainer_notes.checkin_id
+users.id > trainer_notes.trainer_id
+
+subscriptions.id < payments.subscription_id
