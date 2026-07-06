@@ -22,9 +22,7 @@ The design supports:
 
 # ER Diagram
 
-```md
 ![ER Diagram](DB_Diagram.png)
-```
 
 ---
 
